@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Toolkit - Age Calculator, Photo Resizer & JPG to PDF</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root { --primary-color: #1e3a8a; --secondary-color: #3b82f6; --background: #f8fafc; --card-bg: #ffffff; --text-main: #1e293b; }
+        body { font-family: sans-serif; background-color: var(--background); color: var(--text-main); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .tab-navigation { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; max-width: 600px; }
+        .tab-btn { flex: 1; background-color: #cbd5e1; color: var(--text-main); border: none; padding: 12px 5px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        .tab-btn.active { background-color: var(--primary-color); color: white; }
+        .container { width: 100%; max-width: 600px; background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); box-sizing: border-box; }
+        .tool-content { display: none; }
+        .tool-content.active { display: block; }
+        h1 { color: var(--primary-color); font-size: 24px; text-align: center; margin-top: 0; }
+        p.subtitle { text-align: center; color: #64748b; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        input[type="date"], input[type="file"], select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button.action-btn { width: 100%; background-color: var(--primary-color); color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        .result-box { display: none; margin-top: 25px; padding: 15px; border-radius: 6px; text-align: center; background-color: #f0fdf4; border: 1px solid #bbf7d0; }
+        .age-output { font-size: 18px; font-weight: bold; color: #14532d; }
+        .ad-space { width: 100%; max-width: 600px; background: #e2e8f0; color: #64748b; text-align: center; padding: 15px 0; margin: 20px 0; border: 2px dashed #cbd5e1; font-size: 12px; font-weight: bold; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="ad-space">Advertisement Space (Responsive Banner)</div>
+    <div class="tab-navigation">
+        <button class="tab-btn active" onclick="switchTab('age-calculator')">Age Calculator</button>
+        <button class="tab-btn" onclick="switchTab('photo-compressor')">Photo Compressor</button>
+        <button class="tab-btn" onclick="switchTab('jpg-to-pdf')">JPG to PDF</button>
+    </div>
+    <div class="container">
+        <!-- AGE TOOL -->
+        <div id="age-calculator" class="tool-content active">
+            <h1>Exam Age Calculator</h1>
+            <p class="subtitle">Check eligibility criteria for UPSC, SSC, and Bank Exams</p>
+            <div class="form-group"><label>Date of Birth (DOB):</label><input type="date" id="dob"></div>
+            <div class="form-group"><label>Exam Cutoff Date:</label><input type="date" id="cutoff"></div>
+            <button class="action-btn" onclick="calculateAge()">Calculate Exact Age</button>
+            <div class="result-box" id="resultBox"><h3>Your Age:</h3><p class="age-output" id="ageOutput"></p></div>
+        </div>
+        <!-- COMPRESSOR TOOL -->
+        <div id="photo-compressor" class="tool-content">
+            <h1>Photo & Signature Resizer</h1>
+            <p class="subtitle">Compress images to under 20KB or 50KB instantly</p>
+            <div class="form-group"><label>Upload Image:</label><input type="file" id="imageInput" accept="image/jpeg, image/png"></div>
+            <div class="form-group"><label>Target Size:</label><select id="targetSize"><option value="20">Under 20 KB (Signature)</option><option value="50" selected>Under 50 KB (Photo)</option></select></div>
+            <button class="action-btn" onclick="compressImage()">Compress Image</button>
+            <div class="result-box" id="compressResultBox"><h3>Compressed!</h3><p id="sizeText" style="font-weight:bold;"></p><button class="action-btn" id="downloadImgBtn" style="background:#166534;">Download Image</button></div>
+        </div>
+        <!-- PDF TOOL -->
+        <div id="jpg-to-pdf" class="tool-content">
+            <h1>JPG to PDF Converter</h1>
+            <p class="subtitle">Convert document images to a single PDF file</p>
+            <div class="form-group"><label>Select Images:</label><input type="file" id="pdfImages" accept="image/jpeg, image/png" multiple></div>
+            <button class="action-btn" onclick="convertToPdf()">Compile PDF</button>
+            <div class="result-box" id="pdfResultBox"><h3>PDF Ready!</h3><button class="action-btn" id="downloadPdfBtn" style="background:#166534;">Download PDF</button></div>
+        </div>
+    </div>
+    <div class="ad-space">Advertisement Space (Responsive Banner)</div>
+    <script>
+        document.getElementById('cutoff').valueAsDate = new Date();
+        function switchTab(tabId) {
+            document.querySelectorAll('.tool-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+        function calculateAge() {
+            const dobIn = document.getElementById('dob').value; const cutIn = document.getElementById('cutoff').value;
+            if (!dobIn || !cutIn) return alert("Select both dates.");
+            const [dbY, dbM, dbD] = dobIn.split('-').map(Number); const [ctY, ctM, ctD] = cutIn.split('-').map(Number);
+            const dob = new Date(dbY, dbM - 1, dbD); const cutoff = new Date(ctY, ctM - 1, ctD);
+            if (dob > cutoff) return alert("DOB cannot exceed Cutoff Date.");
+            let y = cutoff.getFullYear() - dob.getFullYear(); let m = cutoff.getMonth() - dob.getMonth(); let d = cutoff.getDate() - dob.getDate();
+            if (d < 0) { m--; const prev = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0); d += prev.getDate(); }
+            if (m < 0) { y--; m += 12; }
+            document.getElementById('ageOutput').innerText = `${y} Years, ${m} Months, and ${d} Days`;
+            document.getElementById('resultBox').style.display = 'block';
+        }
+        let imgUrl = null;
+        function compressImage() {
+            const fileIn = document.getElementById('imageInput'); const target = parseInt(document.getElementById('targetSize').value);
+            if (!fileIn.files || fileIn.files.length === 0) return alert("Upload an image.");
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                    canvas.width = img.width > 800 ? 800 : img.width; canvas.height = (canvas.width / img.width) * img.height;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    let q = 0.9;
+                    function loop() {
+                        canvas.toBlob((blob) => {
+                            if ((blob.size / 1024) > target && q > 0.1) { q -= 0.1; loop(); } 
+                            else {
+                                if(imgUrl) URL.revokeObjectURL(imgUrl); imgUrl = URL.createObjectURL(blob);
+                                document.getElementById('sizeText').innerText = `Size: ${(blob.size/1024).toFixed(1)} KB`;
+                                document.getElementById('downloadImgBtn').onclick = () => { const a = document.createElement('a'); a.href = imgUrl; a.download = "compressed.jpg"; a.click(); };
+                                document.getElementById('compressResultBox').style.display = "block";
+                            }
+                        }, 'image/jpeg', q);
+                    }
+                    loop();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(fileIn.files);
+        }
+
+        // FIXED ASYNCHRONOUS PDF STREAM COMPILER
+        let pdfUrl = null;
+        async function convertToPdf() {
+            const files = document.getElementById('pdfImages').files; 
+            if(files.length === 0) return alert("Select images.");
+            
+            const { jsPDF } = window.jspdf; 
+            const doc = new jsPDF();
+            
+            // Helper function to process each file into base64 safely
+            const readFileAsDataURL = (file) => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.readAsDataURL(file);
+                });
+            };
+
+            for (let i = 0; i < files.length; i++) {
+                if (i > 0) doc.addPage();
+                const imageDataUrl = await readFileAsDataURL(files[i]);
+                // Safely force image parsing format directly into canvas layout units
+                doc.addImage(imageDataUrl, 'JPEG', 10, 10, 190, 277);
+            }
+
+            if(pdfUrl) URL.revokeObjectURL(pdfUrl); 
+            pdfUrl = URL.createObjectURL(doc.output('blob'));
+            
+            document.getElementById('downloadPdfBtn').onclick = () => { 
+                const a = document.createElement('a'); 
+                a.href = pdfUrl; 
+                a.download = "documents.pdf"; 
+                a.click(); 
+            };
+            document.getElementById('pdfResultBox').style.display = "block";
